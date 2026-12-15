@@ -27,9 +27,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/dev-commit"
+    "url": "git+https://github.com/dev-darryl/dev-commit.git"
   },
   "scripts": {
-  "test": "node --test"
-}
+    "test": "node --test"
+  }
 }
