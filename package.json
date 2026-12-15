@@ -1,6 +1,6 @@
 {
   "name": "dev-commit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A guided git workflow: format, branch guard, file selection, and commit with GitHub issues",
   "type": "commonjs",
   "bin": {
