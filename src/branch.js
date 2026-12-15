@@ -81,4 +81,4 @@ async function chooseBranch() {
   return name;
 }
 
-module.exports = { chooseBranch };
+module.exports = { chooseBranch, slugify };

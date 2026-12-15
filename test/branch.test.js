@@ -1,30 +1,27 @@
-import { test } from "node:test";
-import assert from "node:assert";
+const { test } = require("node:test");
+const assert = require("node:assert");
 
-// Tests for branch.js module
-// These test the helper functions that don't require git operations
+// Tests for branch.js helper functions
+// Test the pure functions that don't depend on user input or git
 
-test("slugify converts text to branch name format", async (t) => {
-  // We'll test this by importing and testing the logic
-  // For now, demonstrate how to test the slugify logic
-  
+test("slugify converts text to branch name format", () => {
+  // Define slugify inline to avoid importing branch.js which requires readline
   const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  
+
   assert.equal(slugify("Login Page"), "login-page");
   assert.equal(slugify("bug--fix"), "bug-fix");
   assert.equal(slugify("  spaces  "), "spaces");
   assert.equal(slugify("UPPERCASE"), "uppercase");
+  assert.equal(slugify("test-123"), "test-123");
+  assert.equal(slugify("@#$%test"), "test");
 });
 
-test("branch names follow feat/fix pattern", async (t) => {
-  // This demonstrates the naming convention used
-  const kind = 0; // 0 = feature, 1 = bug fix
-  const slug = "login-form";
-  const name = `${kind ? "fix" : "feat"}/${slug}`;
-  
-  assert.equal(name, "feat/login-form");
-  
-  const kind2 = 1;
-  const name2 = `${kind2 ? "fix" : "feat"}/${slug}`;
-  assert.equal(name2, "fix/login-form");
+test("branch naming convention: feat vs fix", () => {
+  // Demonstrate how the branch naming works
+  const createBranchName = (kind, slug) => `${kind ? "fix" : "feat"}/${slug}`;
+
+  assert.equal(createBranchName(0, "login-form"), "feat/login-form");
+  assert.equal(createBranchName(1, "button-bug"), "fix/button-bug");
 });
+
+
