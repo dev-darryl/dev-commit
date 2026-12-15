@@ -1,12 +1,18 @@
 const readline = require("readline");
 
-// Set up the readline interface for reading user input
-const rl = readline.createInterface({ input: process.stdin });
-const lines = rl[Symbol.asyncIterator]();
+let rl;
+let lines;
 
-// ask(q) prints a question and waits for user input
-// Returns the trimmed answer, or exits if the user cancels (Ctrl+C)
+// Start listening only when a question is actually asked
+function open() {
+  if (rl) return;
+  rl = readline.createInterface({ input: process.stdin });
+  lines = rl[Symbol.asyncIterator]();
+}
+
+// ask(q) prints a question and waits for one line of input
 async function ask(q) {
+  open();
   process.stdout.write(q + " ");
   const { value, done } = await lines.next();
   if (done) {
@@ -16,9 +22,7 @@ async function ask(q) {
   return value.trim();
 }
 
-// choose(question, options, enter) shows a numbered menu and repeats
-// until the user picks a valid option or presses Enter (if enter is defined)
-// Returns the index (0-based) of the chosen option
+// choose() shows a numbered menu and returns the chosen index (0-based)
 async function choose(question, options, enter) {
   options.forEach((o, i) => console.log(`  ${i + 1}. ${o}`));
   for (;;) {
@@ -30,9 +34,8 @@ async function choose(question, options, enter) {
   }
 }
 
-// Closes the readline interface when done
 function close() {
-  rl.close();
+  if (rl) rl.close();
 }
 
 module.exports = { ask, choose, close };
