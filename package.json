@@ -1,0 +1,32 @@
+{
+  "name": "dev-commit",
+  "version": "1.0.0",
+  "description": "A guided git workflow: format, branch guard, file selection, and commit with GitHub issues",
+  "type": "commonjs",
+  "bin": {
+    "dev": "bin/dev.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "prettier": "^3.0.0"
+  },
+  "keywords": [
+    "git",
+    "cli",
+    "workflow",
+    "commit",
+    "format"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/dev-commit"
+  }
+}
