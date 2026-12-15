@@ -1,61 +1,42 @@
 # dev-commit
 
-A guided Node.js CLI for a smooth git workflow. It handles formatting, branch protection, file selection, and commits with GitHub issue linking.
+A guided command-line tool for clean Git work: safe branches, formatting,
+consistent commit messages and linked GitHub issues.
 
-## Commands
+## Why I built it
 
-```bash
-dev format   # Format your changed files with Prettier and Black
-dev commit   # Branch guard, pick files, link issues, and commit + push
-```
-
-## Features
-
-- **Format**: Auto-formats web files with Prettier, Python with Black
-- **Branch Guard**: Prevents commits to main/master
-- **File Selection**: Pick specific changed files or format all
-- **Secret Protection**: Blocks commits with .env, .pem, or .key files
-- **Issue Linking**: Link commits to GitHub issues (#123)
-- **Commit Preview**: See your message before pushing
+I kept struggling with my commits and forgetting to switch branches, so I built
+a tool that walks me through it. I built it with AI help.
 
 ## Requirements
 
-- Node.js 18+
-- Git
-- GitHub CLI (`gh`) for issue linking (optional)
+- Node.js 18 or newer, and Git
+- [GitHub CLI](https://cli.github.com), signed in with `gh auth login`, for issues
+- Black, only if you want Python files formatted
 
-## Installation
+## Install
 
-```bash
+```sh
 npm install -g dev-commit
-# or npm install in a project
 ```
 
-## Usage
+## Use
 
-```bash
-# Format your work
-dev format
-
-# Commit with guidance
-dev commit
+```sh
+dev format   # format your changed files
+dev commit   # branch, files, format, issue, message, push
 ```
 
-## Project Structure
+## What `dev commit` does
 
-- `bin/dev.js` - Entry point
-- `src/prompt.js` - User interaction
-- `src/git.js` - Git commands
-- `src/format.js` - Prettier and Black
-- `src/branch.js` - Branch handling
-- `src/files.js` - File selection and secrets
-- `src/issue.js` - GitHub issues
-- `src/commit.js` - Commit building
+1. Stops you committing on `main` or `master`
+2. Lets you pick files, and blocks `.env`, `.pem` and `.key` files
+3. Formats the files you picked
+4. Links an existing GitHub issue or creates one
+5. Builds a message like `fix(auth): stop crash on empty email (#12)`
+6. Shows a preview, then commits and pushes
 
-## Built With AI Help
+## Limits
 
-This project was built with assistance from an AI coding partner to teach clean code structure and best practices.
-
-## License
-
-MIT
+- It only protects `main` when you commit through it.
+- Formatting applies to the whole of each picked file.
