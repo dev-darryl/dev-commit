@@ -2,8 +2,14 @@
 // Main entry point for the dev tool
 // Routes to format or commit commands
 
-const { git } = require("../src/git");
-const { changedFiles, chooseFiles, checkSecrets } = require("../src/files");
+const { git, gitFiles, fromStdin } = require("../src/git");
+const { green, red, cyan, spin } = require("../src/ui");
+const {
+  changedFiles,
+  committable,
+  chooseFiles,
+  checkSecrets,
+} = require("../src/files");
 const { format } = require("../src/format");
 const { close } = require("../src/prompt");
 const { chooseBranch } = require("../src/branch");
@@ -53,7 +59,7 @@ async function main() {
     if (!files.length) {
       stop("Nothing to format.");
     }
-    format(files);
+    await format(files);
     console.log("Format finished.");
     return;
   }
@@ -61,13 +67,13 @@ async function main() {
   // Phase 5: commit command
   if (command === "commit") {
     // Check there are changed files
-    if (!changedFiles().length) stop("Nothing to commit.");
+    if (!committable().length) stop("Nothing to commit.");
 
     // Phase 3: Choose branch (guard main/master)
     const branch = await chooseBranch();
 
     // Check again after branch switch
-    const files = changedFiles();
+    const files = committable();
     if (!files.length) stop("Nothing to commit on this branch.");
 
     // Phase 4: Choose files
@@ -81,7 +87,7 @@ async function main() {
 
     // Phase 2: Format chosen files
     console.log("\nFormatting...");
-    format(paths);
+    await format(paths);
 
     // Phase 6: Choose issue (will be in next phase, but structure is here)
     const issue = await chooseIssue();
@@ -110,26 +116,37 @@ async function main() {
       stop("Nothing committed.");
     }
 
-    // Perform git operations
-    git("add", "-A", "--", ...chosen.map((f) => f.paths[0]));
+    // "D " is a deletion that is already staged, so there is nothing to add
+    const toAdd = chosen.filter((f) => f.state !== "D ").map((f) => f.paths[0]);
+    if (toAdd.length) gitFiles(["add", "-A"], toAdd);
+
     const msgArgs = [
       "-m",
       message,
       ...(body ? ["-m", body] : []),
       ...(footer ? ["-m", footer] : []),
     ];
+    const committed = await spin(
+      "Committing",
+      "git",
+      fromStdin(["commit", ...msgArgs]),
+      paths.join("\0"),
+    );
+    if (!committed) stop(red("Commit failed. Read the message above."));
 
-    if (
-      !run("git", ["--literal-pathspecs", "commit", ...msgArgs, "--", ...paths])
-    ) {
-      stop("Commit failed.");
+    // A hook may reformat files during the commit, which leaves the old
+    // versions staged and blocks branch switching. Match them to the commit.
+    gitFiles(["reset", "-q"], paths);
+
+    console.log(cyan("\nPushing..."));
+    if (!run("git", ["push", "--progress", "-u", "origin", branch])) {
+      stop(
+        red("Committed, but the push failed. Your commit is safe.") +
+          `\nRetry with:  git push -u origin ${branch}`,
+      );
     }
 
-    if (!run("git", ["push", "-u", "origin", branch])) {
-      stop("Committed, but the push failed.");
-    }
-
-    console.log("Pushed. Next: open a pull request on GitHub.");
+    console.log(green("Pushed.") + " Next: open a pull request on GitHub.");
 
     // Offer to switch back to main and pull
     await backToMain(branch);
