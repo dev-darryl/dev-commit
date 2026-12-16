@@ -5,13 +5,17 @@ A command-line tool for a structured Git workflow. Guides you through formatting
 ## Commands
 
 ```bash
-dev format   # Format changed files (Prettier for web, Black for Python)
+dev format   # Format changed files (Prettier for web, clang-format for C/C++, Black for Python)
 dev commit   # Branch check, select files, create message, and push
 ```
 
 ## Features
 
-- **Code Formatting**: Automatically formats web files (JS, TS, JSON, CSS, HTML, Markdown) with Prettier and Python files with Black
+- **Code Formatting**: Automatically formats web files (JS, TS, JSON, CSS, HTML, Markdown) with Prettier, C and C++ files with clang-format, and Python files with Black
+- **Progress and Colour**: Spinner while formatting and committing; set `NO_COLOR` to turn colour off
+- **No File Limit**: Every changed file is listed, and `all` selects them all
+- **Submodules**: Changes inside a submodule are reported so you can commit them there
+- **Clean After Commit**: Files reformatted by a commit hook are not left staged in their old form
 - **Branch Protection**: Prevents accidental commits to main/master branches
 - **File Selection**: Choose specific files to commit or select all
 - **Secret File Detection**: Blocks commits containing .env, .pem, or .key files
@@ -24,7 +28,18 @@ dev commit   # Branch check, select files, create message, and push
 - Node.js 18 or later
 - Git
 - GitHub CLI (`gh`) - optional, for issue listing and creation
-- Black - optional, for Python file formatting
+- Black - optional, for Python file formatting (`pip install black`)
+- clang-format - optional, for C and C++ formatting
+
+### C and C++
+
+Install clang-format:
+
+- Windows: `winget install LLVM.LLVM`
+- macOS: `brew install clang-format`
+- Linux: `sudo apt install clang-format`
+
+Files are formatted only when the project has a `.clang-format` file.
 
 ## Installation
 
@@ -63,6 +78,12 @@ The commit flow:
 7. Commit and push
 8. Optionally switch to main and pull
 
+## Troubleshooting
+
+**Could not switch branch.** Run `git status`. Commit your changes with `dev commit`, or set them aside with `git stash -u` and bring them back later with `git stash pop`.
+
+**Committed, but the push failed.** Your commit is saved. Run `git push -u origin <branch>`.
+
 ## Project Structure
 
 ```
@@ -73,6 +94,7 @@ src/
   files.js          # File status and selection
   branch.js         # Branch management
   format.js         # Code formatting
+  ui.js             # Colour, spinner and help messages
   issue.js          # GitHub issues
   commit.js         # Commit message building
 test/               # Test suite

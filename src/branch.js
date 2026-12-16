@@ -1,5 +1,6 @@
 const { git } = require("./git");
 const { ask, choose } = require("./prompt");
+const { switchHelp, cyan } = require("./ui");
 
 // Main and master are protected branches - commits should not go there
 const MAIN = ["main", "master"];
@@ -7,7 +8,10 @@ const MAIN = ["main", "master"];
 // slugify(t) converts text to a branch name format
 // - Lowercase, hyphens between words, no leading/trailing hyphens
 function slugify(t) {
-  return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 // run(cmd, args) executes a command and returns true if successful (exit 0)
@@ -32,11 +36,11 @@ async function chooseBranch() {
   }
 
   const onMain = MAIN.includes(current);
-  console.log(`\nYou are on: ${current}`);
+  console.log(cyan(`\nYou are on: ${current}`));
   console.log(
     onMain
       ? "Commits don't go on this branch. Where should this work go?"
-      : "Commit here, or switch?"
+      : "Commit here, or switch?",
   );
 
   // Get list of other branches (excluding current and main/master)
@@ -52,7 +56,7 @@ async function chooseBranch() {
   const i = await choose(
     onMain ? "Number:" : "Number (Enter to stay):",
     options,
-    onMain ? undefined : -1
+    onMain ? undefined : -1,
   );
 
   // Stay on current branch (only possible if not on main)
@@ -61,7 +65,8 @@ async function chooseBranch() {
   // Switch to existing branch
   if (i < others.length) {
     if (!run("git", ["switch", others[i]])) {
-      stop("Could not switch. Your changes are still where they were.");
+      switchHelp(others[i]);
+      process.exit(1);
     }
     return others[i];
   }

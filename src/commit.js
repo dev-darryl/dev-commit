@@ -1,5 +1,6 @@
 const { git } = require("./git");
 const { ask } = require("./prompt");
+const { switchHelp } = require("./ui");
 
 // TYPES list - commit message types with descriptions
 const TYPES = [
@@ -96,7 +97,7 @@ async function backToMain(branch) {
   if (!/^y/i.test(await ask(`Switch to ${base} and pull now? (y/n)`))) return;
 
   if (!run("git", ["switch", base])) {
-    return console.log("Could not switch. You are still on your branch.");
+    return switchHelp(base);
   }
 
   if (!run("git", ["pull", "--ff-only"])) {

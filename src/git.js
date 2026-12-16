@@ -6,7 +6,23 @@ const { execFileSync } = require("child_process");
 function git(...args) {
   return execFileSync("git", ["--literal-pathspecs", ...args], {
     encoding: "utf8",
+    maxBuffer: 100 * 1024 * 1024,
   });
 }
 
-module.exports = { git };
+// fromStdin(args) passes any number of file names to git through stdin
+function fromStdin(args) {
+  return [
+    "--literal-pathspecs",
+    ...args,
+    "--pathspec-from-file=-",
+    "--pathspec-file-nul",
+  ];
+}
+
+// gitFiles(args, paths) runs a git command on a list of files
+function gitFiles(args, paths) {
+  execFileSync("git", fromStdin(args), { input: paths.join("\0") });
+}
+
+module.exports = { git, gitFiles, fromStdin };
